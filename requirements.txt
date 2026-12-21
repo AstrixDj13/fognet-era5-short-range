@@ -1,0 +1,13 @@
+numpy
+pandas
+scipy
+torch
+scikit-learn
+matplotlib
+seaborn
+xarray
+zarr
+s3fs
+dask[distributed]
+requests
+cartopy
