@@ -139,7 +139,7 @@ class MultiscaleDilatedBlock(nn.Module):
         return torch.cat([branch(x) for branch in self.branches], dim=1)
 
 
-class SSTDimensionReduction(nn.Module):
+class G5DimensionReduction(nn.Module):
     """
     Group 5 dimension reduction, Fig. 6 (bottom): reduces the 384 x 384 Group 5
     maps to the 32 x 32 grid and keeps the variable axis.

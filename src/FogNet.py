@@ -12,9 +12,9 @@ import torch.nn as nn
 import torch.nn.functional as F
 from FogNetConfig import (DENSE_LAYERS, GROWTH_RATE, VariableDenseBlock, SpatialDenseBlock,
                           DimensionReduction, VariableAttention, SpatialAttention,
-                          MultiscaleDilatedBlock, SSTDimensionReduction)
+                          MultiscaleDilatedBlock, G5DimensionReduction)
 
-SST_GRID = 384   # high-resolution grid of Group 5 (Sec. 2.4.7)
+G5_GRID = 384   # high-resolution grid of Group 5 (Sec. 2.4.7)
 
 
 class FogNetGroup(nn.Module):
@@ -43,7 +43,7 @@ class FogNet(nn.Module):
     def __init__(self, input_G1_shape, input_G2_shape, input_G3_shape, input_G4_shape,
                  input_G5_shape, filters, dropout, num_classes):
         super().__init__()
-        self.sst_reduce = SSTDimensionReduction()
+        self.g5_reduce = G5DimensionReduction()
 
         self.g1 = FogNetGroup(input_G1_shape[1], filters)
         self.g2 = FogNetGroup(input_G2_shape[1], filters)
@@ -62,9 +62,9 @@ class FogNet(nn.Module):
         # with bicubic interpolation (Sec. 2.4.7) and reduced back by the Group 5 block of Fig. 6:
         # (N, 1, D, 32, 32) -> (N, 1, D, 384, 384) -> (N, 1, D, 32, 32)
         n, c, d, h, w = x_g5.shape
-        x_g5 = F.interpolate(x_g5.reshape(n, c * d, h, w), size=(SST_GRID, SST_GRID),
-                             mode='bicubic', align_corners=False).reshape(n, c, d, SST_GRID, SST_GRID)
-        x_g5 = self.sst_reduce(x_g5)
+        x_g5 = F.interpolate(x_g5.reshape(n, c * d, h, w), size=(G5_GRID, G5_GRID),
+                             mode='bicubic', align_corners=False).reshape(n, c, d, G5_GRID, G5_GRID)
+        x_g5 = self.g5_reduce(x_g5)
 
         outs = [g(x) for g, x in zip((self.g1, self.g2, self.g3, self.g4, self.g5),
                                      (x_g1, x_g2, x_g3, x_g4, x_g5))]

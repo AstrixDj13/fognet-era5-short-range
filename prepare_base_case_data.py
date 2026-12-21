@@ -208,7 +208,7 @@ PHYSICAL_GROUPS = OrderedDict([
     ('PhG4', ['q2m', 'tmp_dpt', 'tlcl'] + _levels('w')),
     # G5 surface temperature: ERA5 skin temperature over land and sea, Td2m - skt, T2m - skt.
     # Saved at 32 x 32; FogNet resamples it to 384 x 384 itself.
-    ('PhG5', ['sst', 'dpt_sst', 'tmp_sst']),
+    ('PhG5', ['skt', 'dpt_skt', 'tmp_skt']),
 ])
 
 
@@ -227,8 +227,8 @@ def derive_features(raw):
       q2m            2 m specific humidity (kg/kg), from Td and surface pressure
       tmp_dpt        dew point depression T2m - Td2m (K)
       tlcl           temperature at the lifted condensation level (K), Bolton (1980) eq. 15
-      sst            ERA5 skin temperature skt (K), over land and sea
-      dpt_sst, tmp_sst   Td2m - skt and T2m - skt (K)
+      skt            ERA5 skin temperature (K), over land and sea
+      dpt_skt, tmp_skt   Td2m - skt and T2m - skt (K)
     """
     f = dict(raw)
     t2m, d2m = raw['t2m'], raw['d2m']
@@ -242,9 +242,8 @@ def derive_features(raw):
     f['q2m'] = 0.622 * e2m / (p_sfc - 0.378 * e2m)
     f['tmp_dpt'] = t2m - d2m
     f['tlcl'] = 1.0 / (1.0 / (d2m - 56.0) + np.log(t2m / d2m) / 800.0) + 56.0
-    f['sst'] = raw['skt']
-    f['dpt_sst'] = d2m - raw['skt']
-    f['tmp_sst'] = t2m - raw['skt']
+    f['dpt_skt'] = d2m - raw['skt']
+    f['tmp_skt'] = t2m - raw['skt']
     return {k: v.astype(np.float32) for k, v in f.items()}
 
 
