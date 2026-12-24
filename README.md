@@ -35,8 +35,11 @@ pip install -r requirements.txt
 
 - **ERA5**: the N320 (about 31 km), 6-hourly ERA5 dataset in anemoi Zarr format
   (`aifs-ea-an-oper-0001-mars-n320-1979-2023-6h-v8`), read from an S3 bucket. It was provided
-  through Met Eireann and is not redistributed here. Set `AWS_ACCESS_KEY_ID`,
+  through Met Éireann and is not redistributed here. Set `AWS_ACCESS_KEY_ID`,
   `AWS_SECRET_ACCESS_KEY`, `AWS_S3_ENDPOINT` and `AWS_S3_BUCKET` before running.
+  ERA5 itself is freely available from the Copernicus Climate Data Store
+  (https://cds.climate.copernicus.eu) on a regular latitude-longitude grid; for the N320
+  dataset used here, contact the authors.
 - **METAR**: downloaded automatically from the Iowa Environmental Mesonet.
 
 Prepared cubes and labels are written to `data/`.
